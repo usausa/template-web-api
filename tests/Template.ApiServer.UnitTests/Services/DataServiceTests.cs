@@ -81,7 +81,7 @@ public sealed class DataServiceTests
     {
         var services = new ServiceCollection();
         services.AddSingleton<IDbProvider>(new DelegateDbProvider(() => con));
-        services.AddSingleton<IDialect>(new DelegateDialect(static _ => false, static x => x));
+        services.AddSingleton<IDialect>(new DelegateDialect(static _ => false, static _ => false, static x => x));
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<ApplicationServiceContextProvider>();
         services.AddSingleton<ServiceContextProvider>(static p => p.GetRequiredService<ApplicationServiceContextProvider>());
