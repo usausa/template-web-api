@@ -35,7 +35,7 @@ public sealed class TestValidationRequest
     [FullWidth]
     public string? Name { get; set; }
 
-    [NumericHyphen]
+    [RegularExpression("[0-9-]*", ErrorMessage = "The field {0} must contain only digits and hyphens.")]
     public string? Phone { get; set; }
 
     [EmailAddress]
@@ -59,7 +59,7 @@ public sealed class TestValidationRequest
 public sealed class TestValidationEntry
 {
     [Required]
-    [UpperAlphanumeric]
+    [RegularExpression("[A-Z0-9]*", ErrorMessage = "The field {0} must contain only uppercase letters and digits.")]
     public string Code { get; set; } = default!;
 }
 
