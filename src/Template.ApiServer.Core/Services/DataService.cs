@@ -58,7 +58,6 @@ public sealed class DataService
         }
     }
 
-    // version を指定した更新は一致した行だけ書き換える(楽観的同時実行制御)。null なら無条件
     public async ValueTask<DataUpdateResult> UpdateAsync(long id, string name, int value, int? version = null)
     {
         try
@@ -69,7 +68,6 @@ public sealed class DataService
                 return new DataUpdateResult(DataWriteStatus.Success, updated.Value);
             }
 
-            // 行が無いのか版が違うのかを分ける
             var exists = version.HasValue && await dataAccessor.QueryAsync(id) is not null;
             return new DataUpdateResult(exists ? DataWriteStatus.VersionMismatch : DataWriteStatus.NotFound, 0);
         }

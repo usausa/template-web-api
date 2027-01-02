@@ -2,7 +2,6 @@ namespace Template.ApiServer.Host.Application.Authentication;
 
 using BunnyTail.CommonCode;
 
-// DefaultLoginProvider が照合する利用者
 #pragma warning disable CA1002
 [GenerateToString]
 public sealed partial class LoginUserOption

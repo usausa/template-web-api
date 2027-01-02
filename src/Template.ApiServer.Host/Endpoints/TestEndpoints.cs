@@ -118,7 +118,6 @@ public static class TestEndpoints
     // Me
     //--------------------------------------------------------------------------------
 
-    // スキームごとにクレーム型が異なるため、ロールは Identity の RoleClaimType で解決する
     private static IResult HandleMe(ClaimsPrincipal user)
     {
         if (user.Identity is not ClaimsIdentity { IsAuthenticated: true } identity)

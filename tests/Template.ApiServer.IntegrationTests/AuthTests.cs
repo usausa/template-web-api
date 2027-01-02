@@ -7,7 +7,6 @@ using Template.ApiServer.Host.Endpoints;
 
 public sealed class AuthTests : IClassFixture<TestApplicationFactory>
 {
-    // CA1861: Assertの比較対象は毎回同じ配列のため、呼び出しごとに生成しない
     private static readonly string[] SortedByName = ["SortItemA", "SortItemB", "SortItemC"];
 
     private static readonly int[] SortedByValueDescending = [30, 20, 10];
@@ -64,7 +63,7 @@ public sealed class AuthTests : IClassFixture<TestApplicationFactory>
         var created = await create.Content.ReadFromJsonAsync<DataCreateResponse>(TestContext.Current.CancellationToken);
         var list = await client.GetFromJsonAsync<DataListResponse>(new Uri("/api/v1/data?name=IntegrationItem", UriKind.Relative), TestContext.Current.CancellationToken);
 
-        // ロールポリシー(Administrator限定)の検証を兼ねる
+        // Delete
         var delete = await client.DeleteAsync(new Uri($"/api/v1/data/{created!.Id}", UriKind.Relative), TestContext.Current.CancellationToken);
 
         // Assert
@@ -142,19 +141,19 @@ public sealed class AuthTests : IClassFixture<TestApplicationFactory>
         var get = await client.GetAsync(new Uri($"/api/v1/data/{id}", UriKind.Relative), TestContext.Current.CancellationToken);
         var etag = get.Headers.ETag!.Tag;
 
-        // 取得した版で更新 → 新しい版が返る
+        // Current version
         using var matched = new HttpRequestMessage(HttpMethod.Put, new Uri($"/api/v1/data/{id}", UriKind.Relative));
         matched.Headers.IfMatch.ParseAdd(etag);
         matched.Content = JsonContent.Create(new DataUpdateRequest { Name = "VersionItem", Value = 2 });
         var updated = await client.SendAsync(matched, TestContext.Current.CancellationToken);
 
-        // 古い版で更新 → 412
+        // Old version
         using var stale = new HttpRequestMessage(HttpMethod.Put, new Uri($"/api/v1/data/{id}", UriKind.Relative));
         stale.Headers.IfMatch.ParseAdd(etag);
         stale.Content = JsonContent.Create(new DataUpdateRequest { Name = "VersionItem", Value = 3 });
         var rejected = await client.SendAsync(stale, TestContext.Current.CancellationToken);
 
-        // If-Match なし → 無条件に更新
+        // No If-Match
         var unconditional = await client.PutAsJsonAsync(new Uri($"/api/v1/data/{id}", UriKind.Relative), new DataUpdateRequest { Name = "VersionItem", Value = 4 }, TestContext.Current.CancellationToken);
         var latest = await client.GetFromJsonAsync<DataGetResponse>(new Uri($"/api/v1/data/{id}", UriKind.Relative), TestContext.Current.CancellationToken);
 
@@ -178,7 +177,6 @@ public sealed class AuthTests : IClassFixture<TestApplicationFactory>
         var token = (await login.Content.ReadFromJsonAsync<AuthLoginResponse>(TestContext.Current.CancellationToken))!.Token;
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-        // 登録順とName順・Value順がいずれも異なるように積む
         await client.PostAsJsonAsync(new Uri("/api/v1/data", UriKind.Relative), new DataCreateRequest { Name = "SortItemB", Value = 20 }, TestContext.Current.CancellationToken);
         await client.PostAsJsonAsync(new Uri("/api/v1/data", UriKind.Relative), new DataCreateRequest { Name = "SortItemA", Value = 30 }, TestContext.Current.CancellationToken);
         await client.PostAsJsonAsync(new Uri("/api/v1/data", UriKind.Relative), new DataCreateRequest { Name = "SortItemC", Value = 10 }, TestContext.Current.CancellationToken);
@@ -194,7 +192,6 @@ public sealed class AuthTests : IClassFixture<TestApplicationFactory>
         Assert.NotNull(byValueDesc);
         Assert.Equal(SortedByValueDescending, byValueDesc.Items.Select(static x => x.Value));
 
-        // 未知のキーはSQLのelse(Id順=登録順)へ落ちる
         Assert.NotNull(unknownKey);
         Assert.Equal(InsertionOrder, unknownKey.Items.Select(static x => x.Name));
     }

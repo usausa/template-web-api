@@ -22,7 +22,6 @@ public static class HttpServiceContext
     public static ServiceContext Create(HttpContext httpContext) =>
         new(httpContext.RequestServices.GetRequiredService<TimeProvider>().GetLocalNow(), GetUserId(httpContext.User));
 
-    // スキームごとにクレーム型が異なるため、利用者は NameIdentifier → Identity.Name の順に解決する
     public static string GetUserId(ClaimsPrincipal? user)
     {
         var identity = user?.Identity;

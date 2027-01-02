@@ -196,7 +196,7 @@ public static class DataEndpoints
         DataUpdateRequest request,
         [FromHeader(Name = "If-Match")] string? ifMatch)
     {
-        // If-Match の版と一致するときだけ更新する。無ければ無条件
+        // If-Match
         if (!EntityTag.TryParseIfMatch(ifMatch, out var version))
         {
             return TypedResults.Problem(statusCode: StatusCodes.Status412PreconditionFailed, title: "Version mismatch.");

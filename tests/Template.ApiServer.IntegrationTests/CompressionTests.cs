@@ -33,7 +33,7 @@ public sealed class CompressionTests : IClassFixture<TestApplicationFactory>
     [Fact]
     public async Task CompressedRequestIsDecompressedWhenEnabled()
     {
-        // Arrange (Compression:Request は既定 false)
+        // Arrange
         await using var enabled = factory.WithWebHostBuilder(static builder => builder.UseSetting("Compression:Request", "true"));
         var client = enabled.CreateClient();
         using var body = new MemoryStream();

@@ -197,7 +197,7 @@ public static class ApplicationExtensions
             app.UseHsts();
         }
 
-        // Headers (API のみのためCSPは付けない)
+        // Headers
         app.UseMiddleware<SecurityHeadersMiddleware>(new SecurityHeadersOption());
 
         return app;
@@ -688,7 +688,6 @@ public static class ApplicationExtensions
     // Profiler
     //--------------------------------------------------------------------------------
 
-    // SQLトレースをログ/テレメトリそれぞれの設定で有効化する
     private static IProfileListener? CreateProfileListener(IServiceProvider provider, ProfilerSetting setting)
     {
         var listeners = new List<IProfileListener>();
